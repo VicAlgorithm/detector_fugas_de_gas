@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f4ef">
+  <title>Monitor de gas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><circle cx='5' cy='5' r='4' fill='%2316140f'/></svg>">
+</head>
+<body>
+  <div class="pagina">
+
+    <header class="cabecera">
+      <div class="titulo">
+        <span class="sello">MQ-2</span>
+        <span>Monitor de gas</span>
+        <span class="tenue">— Casa inteligente</span>
+      </div>
+      <div class="cabecera-der">
+        <span id="pildoraModo" class="modo"><i></i><span>Demostración</span></span>
+        <span id="reloj" class="mono tenue">--:--:--</span>
+      </div>
+    </header>
+
+    <div id="aviso" class="aviso" hidden>
+      <span class="aviso-marca">!</span>
+      <p><b id="avisoTitulo">Fuga de gas detectada.</b> <span id="avisoDetalle"></span></p>
+    </div>
+
+    <!-- ===== Lectura principal ===== -->
+    <section class="portada">
+      <div class="portada-num">
+        <span class="etiqueta">Nivel de gas · ahora</span>
+        <div class="cifra"><span id="lecturaValor">0</span></div>
+        <div class="escala">
+          <div class="escala-pista">
+            <span id="escalaUmbral" class="escala-umbral"></span>
+            <span id="escalaMarca" class="escala-marca"></span>
+          </div>
+          <div class="escala-num mono"><span>0</span><span>4095</span></div>
+        </div>
+      </div>
+      <div class="portada-frase">
+        <h1 id="frase">El aire está limpio.</h1>
+        <p id="fraseSub" class="tenue">—</p>
+        <dl class="datos">
+          <div><dt>Del umbral</dt><dd id="pctUmbral" class="mono">—</dd></div>
+          <div><dt>Pico · <span class="minVivo">5</span> min</dt><dd id="miniPico" class="mono">—</dd></div>
+          <div><dt>Umbral</dt><dd id="valUmbral" class="mono">—</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="bloque">
+      <div class="bloque-cab">
+        <h2>En vivo</h2>
+        <span class="tenue">últimos <span class="minVivo">5</span> minutos</span>
+        <span class="leyenda"><span><i class="l-gas"></i>gas</span><span><i class="l-umbral"></i>umbral</span></span>
+      </div>
+      <div id="graficaVivo" class="grafica"></div>
+    </section>
+
+    <!-- ===== Estados ===== -->
+    <section class="estados">
+      <article id="estActuador" class="estado">
+        <span class="etiqueta">Actuador</span>
+        <p class="estado-val"><i class="punto"></i><span>—</span></p>
+        <p class="estado-sub tenue">—</p>
+      </article>
+      <article id="estValvula" class="estado">
+        <span class="etiqueta">Válvula de gas</span>
+        <p class="estado-val"><i class="punto"></i><span>—</span></p>
+        <p class="estado-sub tenue">—</p>
+      </article>
+      <article id="estDetector" class="estado">
+        <span class="etiqueta">Detector</span>
+        <p class="estado-val"><i class="punto"></i><span>—</span></p>
+        <p class="estado-sub tenue">—</p>
+      </article>
+    </section>
+
+    <!-- ===== Historial ===== -->
+    <section class="bloque">
+      <div class="bloque-cab">
+        <h2>Historial</h2>
+        <nav class="pestanas" role="tablist">
+          <button class="activo" data-rango="dia">Día</button>
+          <button data-rango="semana">Semana</button>
+          <button data-rango="mes">Mes</button>
+        </nav>
+      </div>
+      <dl class="resumen">
+        <div><dt>Promedio</dt><dd id="stProm">—</dd></div>
+        <div><dt>Máximo</dt><dd id="stMax">—</dd></div>
+        <div><dt>Fugas</dt><dd id="stFugas">—</dd></div>
+        <div><dt>Tiempo en alerta</dt><dd id="stAlerta">—</dd></div>
+      </dl>
+      <div class="leyenda solo"><span><i class="l-gas"></i>promedio</span><span><i class="l-max"></i>máximo</span><span><i class="l-umbral"></i>umbral</span><span id="histRango" class="tenue"></span></div>
+      <div id="graficaHist" class="grafica"></div>
+    </section>
+
+    <!-- ===== Registro ===== -->
+    <section class="bloque">
+      <div class="bloque-cab">
+        <h2>Registro de fugas</h2>
+        <span id="conteoFugas" class="tenue"></span>
+      </div>
+      <div class="tabla">
+        <div class="fila encabezado">
+          <span>Fecha</span><span>Duración</span><span>Pico</span><span>Válvula</span>
+        </div>
+        <div id="listaFugas"></div>
+      </div>
+      <button id="btnVerTodas" class="enlace" hidden>Ver todas</button>
+    </section>
+
+    <footer class="pie">
+      <div id="panelDemo" class="demo" hidden>
+        <span class="etiqueta">Simulación</span>
+        <button id="btnFuga" class="enlace rojo">Simular fuga</button>
+        <button id="btnRearmar" class="enlace">Rearmar alarma</button>
+        <button id="btnAbrir" class="enlace">Reabrir válvula</button>
+        <button id="btnLuz" class="enlace">Cortar luz al actuador</button>
+        <span id="demoMsg" class="tenue"></span>
+      </div>
+      <p class="tenue">Sistemas Embebidos e IoT · UAEMex — <span id="pieModo"></span></p>
+    </footer>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/graficas.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
